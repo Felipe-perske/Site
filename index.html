@@ -70,6 +70,45 @@ h2 .gelo{color:var(--gelo)}
 .rede-tt{background:#000;color:#fff;border-color:#25f4ee}
 footer{border-top:2px solid rgba(127,227,255,.25);padding:28px 0 40px;text-align:center;color:var(--muted);line-height:1.6}
 footer .logo{font-size:24px}
+
+/* Comunidade dos fãs (local, sem backend) */
+.comu-aviso{background:#3a2a00;border:2px dashed var(--amarelo);color:#ffe9a8;border-radius:16px;padding:14px 18px;line-height:1.5;margin-bottom:20px;font-size:15px}
+.comu-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+@media(max-width:820px){.comu-grid{grid-template-columns:1fr}}
+.comu-box{background:#10294d;border:2px solid rgba(127,227,255,.35);border-radius:20px;padding:20px}
+.comu-box h3{font-size:20px;margin-bottom:12px}
+.comu-box label{display:block;font-weight:800;font-size:14px;margin:12px 0 5px;color:var(--gelo2)}
+.comu-box input[type=text],.comu-box textarea,.comu-box select{width:100%;padding:12px;border-radius:12px;border:2px solid rgba(127,227,255,.4);background:#081426;color:var(--texto);font:inherit;font-size:16px}
+.comu-box textarea{min-height:84px;resize:vertical}
+.comu-check{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.4;margin-top:12px;color:var(--gelo2)}
+.comu-check input{width:20px;height:20px;flex:0 0 auto;margin-top:1px}
+.comu-btn{margin-top:16px;width:100%;padding:14px;border-radius:999px;border:3px solid #000;box-shadow:0 4px 0 #000;background:var(--amarelo);color:#3a2a00;font-weight:900;font-size:17px;cursor:pointer;font-family:inherit}
+.comu-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #000}
+.comu-msg{min-height:22px;margin-top:10px;font-weight:800;font-size:15px;line-height:1.4}
+.comu-feed{display:grid;gap:16px}
+.post{background:#10294d;border:2px solid rgba(127,227,255,.3);border-radius:20px;padding:18px 20px}
+.post.fixo{border-color:var(--amarelo)}
+.post-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--azul2);border:2px solid var(--gelo);flex:0 0 auto}
+.post-nome{font-weight:900;font-size:17px}
+.selo{font-size:12px;font-weight:900;border-radius:999px;padding:3px 10px;border:2px solid #000}
+.selo-fa{background:var(--gelo);color:#06233d}.selo-felipe{background:var(--amarelo);color:#3a2a00}.selo-gus{background:#c9f4ff;color:#12315e}
+.post-data{color:var(--muted);font-size:13px;margin-left:auto}
+.post p{line-height:1.55;font-size:16px;white-space:pre-wrap;word-break:break-word}
+.enquete-op{display:block;width:100%;text-align:left;margin-top:10px;padding:13px 15px;border-radius:14px;border:2px solid rgba(127,227,255,.45);background:#081426;color:var(--texto);font:inherit;font-weight:800;font-size:16px;cursor:pointer;position:relative;overflow:hidden}
+.enquete-op:disabled{cursor:default;opacity:.95}
+.enquete-op .barra-voto{position:absolute;inset:0;background:rgba(127,227,255,.22);width:0}
+.enquete-op span{position:relative}
+.enquete-total{color:var(--muted);font-size:14px;margin-top:10px;font-weight:700}
+.controle{margin-top:26px;background:#0d213f;border:3px solid var(--amarelo);border-radius:22px;padding:22px}
+.controle h3{font-size:23px;margin-bottom:8px}
+.controle .sub{margin-bottom:14px}
+.fila-item{background:#081426;border:2px dashed rgba(255,210,63,.65);border-radius:16px;padding:16px;margin-top:14px}
+.fila-item p{line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.fila-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}
+.mini-btn{padding:10px 16px;border-radius:999px;border:2px solid #000;font-weight:900;font-family:inherit;font-size:15px;cursor:pointer}
+.aprovar{background:#37d67a;color:#06351a}.recusar{background:#ff5c5c;color:#3d0606}.neutro{background:var(--gelo);color:#06233d}
+.vazio{color:var(--muted);line-height:1.5;padding:8px 2px}
 </style>
 </head>
 <body>
@@ -78,6 +117,7 @@ footer .logo{font-size:24px}
 <nav>
 <a href="#videos">Vídeos</a>
 <a href="#playlists">Playlists</a>
+<a href="#comunidade">Comunidade</a>
 <a href="#meta">Meta 1000</a>
 <a href="#redes">Redes</a>
 </nav>
@@ -160,6 +200,65 @@ footer .logo{font-size:24px}
 </div>
 </section>
 
+
+<section id="comunidade">
+<h2>Comunidade <span class="gelo">dos fãs</span> 💬</h2>
+<p class="sub">Aqui a galerinha pode postar recados e criar enquetes. O Felipe também posta, e o Gus só posta com a autorização do Felipe. Tudo passa pela aprovação do Felipe e do Gus antes de aparecer no mural.</p>
+<div class="comu-aviso"><strong>Versão de teste, ainda sem servidor:</strong> os posts, enquetes e votos ficam salvos só neste navegador (neste celular/computador) e <strong>não aparecem para os outros fãs ainda</strong>. Pra comunidade funcionar de verdade pra todo mundo, o próximo passo é ligar um banco de dados online.</div>
+
+<div class="comu-grid">
+<form class="comu-box" id="form-post">
+<h3>✏️ Postar no mural</h3>
+<label for="post-nome">Teu nome ou apelido</label>
+<input type="text" id="post-nome" maxlength="30" placeholder="Ex.: Fã do Spyro" required>
+<label for="post-quem">Quem está postando?</label>
+<select id="post-quem">
+<option value="fa">Sou fã da galerinha</option>
+<option value="felipe">Sou o Felipe (GG49)</option>
+<option value="gus">Sou o Gus</option>
+</select>
+<label for="post-texto">Teu recado</label>
+<textarea id="post-texto" maxlength="400" placeholder="Conta pra galerinha: qual jogo tu quer ver no próximo vídeo?" required></textarea>
+<label class="comu-check" id="post-autorizacao-linha" hidden><input type="checkbox" id="post-autorizacao"><span>Confirmo a autorização: o Felipe autorizou este post do Gus.</span></label>
+<button class="comu-btn" type="submit">Enviar pra aprovação</button>
+<div class="comu-msg" id="post-msg" role="status"></div>
+</form>
+
+<form class="comu-box" id="form-enquete">
+<h3>📊 Criar enquete</h3>
+<label for="enq-nome">Teu nome ou apelido</label>
+<input type="text" id="enq-nome" maxlength="30" placeholder="Ex.: Fã do Crash" required>
+<label for="enq-quem">Quem está criando?</label>
+<select id="enq-quem">
+<option value="fa">Sou fã da galerinha</option>
+<option value="felipe">Sou o Felipe (GG49)</option>
+<option value="gus">Sou o Gus</option>
+</select>
+<label for="enq-pergunta">Pergunta da enquete</label>
+<input type="text" id="enq-pergunta" maxlength="120" placeholder="Ex.: Qual jogo no próximo vídeo?" required>
+<label for="enq-op1">Opção 1</label>
+<input type="text" id="enq-op1" maxlength="50" placeholder="Ex.: Spyro" required>
+<label for="enq-op2">Opção 2</label>
+<input type="text" id="enq-op2" maxlength="50" placeholder="Ex.: Crash" required>
+<label for="enq-op3">Opção 3 (se quiser)</label>
+<input type="text" id="enq-op3" maxlength="50" placeholder="Ex.: Lego Star Wars">
+<label class="comu-check" id="enq-autorizacao-linha" hidden><input type="checkbox" id="enq-autorizacao"><span>Confirmo a autorização: o Felipe autorizou esta enquete do Gus.</span></label>
+<button class="comu-btn" type="submit">Enviar enquete pra aprovação</button>
+<div class="comu-msg" id="enq-msg" role="status"></div>
+</form>
+</div>
+
+<h3 style="font-size:24px;margin-bottom:14px">📌 Mural da galerinha</h3>
+<div class="comu-feed" id="comu-feed"></div>
+
+<div class="controle" id="controle">
+<h3>🛡️ Controle do Felipe + Gus</h3>
+<p class="sub">Fila de aprovação: nada de fã, do Felipe ou do Gus entra no mural sem passar por aqui. Aprova, recusa, fixa no topo ou apaga. <strong>Atenção:</strong> nesta versão de teste sem servidor, este controle fica neste navegador e não tem senha de verdade — qualquer pessoa com este aparelho consegue abrir. A senha e o controle pra valer vêm junto com o banco de dados online.</p>
+<button class="mini-btn neutro" type="button" id="btn-fila">Mostrar a fila de aprovação</button>
+<div id="fila" hidden></div>
+</div>
+</section>
+
 <section id="redes">
 <h2>Segue a <span class="gelo">galerinha</span> 📱</h2>
 <p class="sub">Vídeo novo, Shorts e bastidores em todo lugar:</p>
@@ -175,5 +274,135 @@ footer .logo{font-size:24px}
 <div class="logo">GG<span>49</span></div>
 <p>Feito com carinho pra galerinha ❄️ Qual jogo tu quer ver no próximo vídeo?</p>
 </div></footer>
+
+<script>
+(function(){
+"use strict";
+var CHAVE="gg49-comunidade-v1";
+var feed=document.getElementById("comu-feed");
+if(!feed) return;
+function agora(){return Date.now();}
+function uid(){return "id"+agora().toString(36)+Math.random().toString(36).slice(2,8);}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function sementes(){return{itens:[
+{id:"semente-felipe",tipo:"post",quem:"felipe",nome:"Felipe (GG49)",texto:"E aí, galerinha! Bem-vindos à Comunidade dos fãs! Postem recados e enquetes aqui — tudo passa pela minha aprovação e a do Gus antes de aparecer. Qual jogo vocês querem no próximo vídeo?",status:"aprovado",fixo:true,criado:agora()-86400000},
+{id:"semente-gus",tipo:"enquete",quem:"gus",nome:"Gus",pergunta:"Galerinha, qual aventura vocês querem ver primeiro? (enquete do Gus, com autorização do Felipe)",opcoes:[{texto:"Spyro",votos:0},{texto:"Crash",votos:0},{texto:"Lego Star Wars",votos:0}],status:"aprovado",fixo:false,criado:agora()-43200000}
+],votados:{}};}
+function ler(){try{var d=JSON.parse(localStorage.getItem(CHAVE));if(d&&Array.isArray(d.itens))return d;}catch(e){}var s=sementes();salvar(s);return s;}
+function salvar(d){try{localStorage.setItem(CHAVE,JSON.stringify(d));}catch(e){}}
+var dados=ler();
+function selo(quem){if(quem==="felipe")return'<span class="selo selo-felipe">⭐ FELIPE • GG49</span>';if(quem==="gus")return'<span class="selo selo-gus">❄️ GUS</span>';return'<span class="selo selo-fa">💙 FÃ</span>';}
+function emoji(quem){return quem==="felipe"?"🎮":quem==="gus"?"❄️":"💙";}
+function dataTxt(ts){try{return new Date(ts).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});}catch(e){return"";}}
+function cabecalho(it){return'<div class="post-top"><span class="avatar">'+emoji(it.quem)+'</span><span class="post-nome">'+esc(it.nome)+'</span>'+selo(it.quem)+(it.fixo?'<span class="selo selo-felipe">📌 FIXADO</span>':"")+'<span class="post-data">'+dataTxt(it.criado)+'</span></div>';}
+function renderFeed(){
+ var aprovados=dados.itens.filter(function(i){return i.status==="aprovado";});
+ aprovados.sort(function(a,b){if(!!b.fixo!==!!a.fixo)return b.fixo?1:-1;return b.criado-a.criado;});
+ if(!aprovados.length){feed.innerHTML='<p class="vazio">Ainda não tem nada no mural. Envia o primeiro recado pra aprovação, galerinha!</p>';return;}
+ feed.innerHTML=aprovados.map(function(it){
+  if(it.tipo==="enquete"){
+   var total=it.opcoes.reduce(function(s,o){return s+o.votos;},0);
+   var jaVotou=dados.votados[it.id]!=null;
+   var ops=it.opcoes.map(function(o,idx){
+    var pct=total?Math.round(o.votos*100/total):0;
+    var rotulo=esc(o.texto)+(jaVotou?" — "+o.votos+" voto"+(o.votos===1?"":"s")+" ("+pct+"%)"+(dados.votados[it.id]===idx?" ✓ teu voto":""):"");
+    return'<button type="button" class="enquete-op" data-votar="'+it.id+'" data-op="'+idx+'"'+(jaVotou?" disabled":"")+'><span class="barra-voto" style="width:'+(jaVotou?pct:0)+'%"></span><span>'+rotulo+'</span></button>';
+   }).join("");
+   return'<article class="post'+(it.fixo?" fixo":"")+'">'+cabecalho(it)+'<p><strong>📊 '+esc(it.pergunta)+'</strong></p>'+ops+'<div class="enquete-total">'+total+' voto'+(total===1?"":"s")+(jaVotou?"":" — toca numa opção pra votar (1 voto por aparelho nesta versão de teste)")+'</div></article>';
+  }
+  return'<article class="post'+(it.fixo?" fixo":"")+'">'+cabecalho(it)+'<p>'+esc(it.texto)+'</p></article>';
+ }).join("");
+ Array.prototype.forEach.call(feed.querySelectorAll("[data-votar]"),function(btn){
+  btn.addEventListener("click",function(){
+   var it=dados.itens.filter(function(i){return i.id===btn.getAttribute("data-votar");})[0];
+   if(!it||dados.votados[it.id]!=null)return;
+   var idx=parseInt(btn.getAttribute("data-op"),10);
+   it.opcoes[idx].votos++;dados.votados[it.id]=idx;salvar(dados);renderFeed();
+  });
+ });
+}
+function resumoItem(it){
+ if(it.tipo==="enquete")return"📊 Enquete: "+it.pergunta+" | Opções: "+it.opcoes.map(function(o){return o.texto;}).join(" / ");
+ return it.texto;
+}
+function renderFila(){
+ var fila=document.getElementById("fila");
+ var pendentes=dados.itens.filter(function(i){return i.status==="pendente";});
+ var aprovados=dados.itens.filter(function(i){return i.status==="aprovado";});
+ var html="<h4 style='margin-top:18px;font-size:19px'>⏳ Esperando aprovação ("+pendentes.length+")</h4>";
+ if(!pendentes.length)html+='<p class="vazio">Nada esperando. A fila tá limpa!</p>';
+ html+=pendentes.map(function(it){
+  return'<div class="fila-item">'+cabecalho(it)+'<p>'+esc(resumoItem(it))+'</p><div class="fila-acoes"><button type="button" class="mini-btn aprovar" data-acao="aprovar" data-id="'+it.id+'">✅ Aprovar</button><button type="button" class="mini-btn recusar" data-acao="recusar" data-id="'+it.id+'">🚫 Recusar</button></div></div>';
+ }).join("");
+ html+="<h4 style='margin-top:22px;font-size:19px'>📌 No mural agora ("+aprovados.length+")</h4>";
+ if(!aprovados.length)html+='<p class="vazio">Mural vazio.</p>';
+ html+=aprovados.map(function(it){
+  return'<div class="fila-item">'+cabecalho(it)+'<p>'+esc(resumoItem(it))+'</p><div class="fila-acoes"><button type="button" class="mini-btn neutro" data-acao="fixar" data-id="'+it.id+'">'+(it.fixo?"Desafixar":"📌 Fixar no topo")+'</button><button type="button" class="mini-btn recusar" data-acao="apagar" data-id="'+it.id+'">🗑️ Apagar do mural</button></div></div>';
+ }).join("");
+ fila.innerHTML=html;
+ Array.prototype.forEach.call(fila.querySelectorAll("[data-acao]"),function(btn){
+  btn.addEventListener("click",function(){
+   var id=btn.getAttribute("data-id"),acao=btn.getAttribute("data-acao");
+   if(acao==="recusar"||acao==="apagar"){dados.itens=dados.itens.filter(function(i){return i.id!==id;});delete dados.votados[id];}
+   else{var it=dados.itens.filter(function(i){return i.id===id;})[0];if(!it)return;
+    if(acao==="aprovar")it.status="aprovado";
+    if(acao==="fixar")it.fixo=!it.fixo;}
+   salvar(dados);renderFeed();renderFila();
+  });
+ });
+}
+var btnFila=document.getElementById("btn-fila");
+btnFila.addEventListener("click",function(){
+ var fila=document.getElementById("fila");
+ var abrir=fila.hidden;fila.hidden=!abrir;
+ btnFila.textContent=abrir?"Esconder a fila de aprovação":"Mostrar a fila de aprovação";
+ if(abrir)renderFila();
+});
+function problema(texto){
+ if(/https?:\/\/|www\./i.test(texto))return"Sem links, galerinha — só texto, pra manter a comunidade segura.";
+ if(/(\d[\s.-]?){8,}/.test(texto))return"Não coloca telefone nem dados pessoais aqui, tá?";
+ return"";
+}
+function ligarAutorizacao(selectId,linhaId){
+ var sel=document.getElementById(selectId),linha=document.getElementById(linhaId);
+ function atualizar(){linha.hidden=sel.value!=="gus";}
+ if(!sel._ligado){sel.addEventListener("change",atualizar);sel._ligado=1;}atualizar();
+}
+ligarAutorizacao("post-quem","post-autorizacao-linha");
+ligarAutorizacao("enq-quem","enq-autorizacao-linha");
+function enviar(item,msgEl,form){
+ var campos=[item.nome,item.texto||item.pergunta].concat(item.opcoes?item.opcoes.map(function(o){return o.texto;}):[]);
+ for(var i=0;i<campos.length;i++){var p=problema(campos[i]);if(p){msgEl.textContent="⚠️ "+p;return;}}
+ if(item.quem==="gus"&&!item.autorizado){msgEl.textContent="⚠️ O Gus só posta com a autorização do Felipe — marca a caixinha de autorização.";return;}
+ delete item.autorizado;
+ dados.itens.push(item);salvar(dados);form.reset();
+ ligarAutorizacao("post-quem","post-autorizacao-linha");ligarAutorizacao("enq-quem","enq-autorizacao-linha");
+ msgEl.textContent="✅ Recebido! Foi pra fila de aprovação do Felipe e do Gus. Aparece no mural depois que eles aprovarem.";
+ renderFeed();if(!document.getElementById("fila").hidden)renderFila();
+}
+document.getElementById("form-post").addEventListener("submit",function(e){
+ e.preventDefault();
+ enviar({id:uid(),tipo:"post",quem:document.getElementById("post-quem").value,
+  nome:document.getElementById("post-nome").value.trim(),
+  texto:document.getElementById("post-texto").value.trim(),
+  autorizado:document.getElementById("post-autorizacao").checked,
+  status:"pendente",fixo:false,criado:agora()},
+  document.getElementById("post-msg"),e.target);
+});
+document.getElementById("form-enquete").addEventListener("submit",function(e){
+ e.preventDefault();
+ var ops=["enq-op1","enq-op2","enq-op3"].map(function(id){return document.getElementById(id).value.trim();}).filter(Boolean);
+ var msg=document.getElementById("enq-msg");
+ if(ops.length<2){msg.textContent="⚠️ A enquete precisa de pelo menos 2 opções.";return;}
+ enviar({id:uid(),tipo:"enquete",quem:document.getElementById("enq-quem").value,
+  nome:document.getElementById("enq-nome").value.trim(),
+  pergunta:document.getElementById("enq-pergunta").value.trim(),
+  opcoes:ops.map(function(t){return{texto:t,votos:0};}),
+  autorizado:document.getElementById("enq-autorizacao").checked,
+  status:"pendente",fixo:false,criado:agora()},msg,e.target);
+});
+renderFeed();
+})();
+</script>
 </body>
 </html>
