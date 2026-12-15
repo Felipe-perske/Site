@@ -71,7 +71,7 @@ h2 .gelo{color:var(--gelo)}
 footer{border-top:2px solid rgba(127,227,255,.25);padding:28px 0 40px;text-align:center;color:var(--muted);line-height:1.6}
 footer .logo{font-size:24px}
 
-/* Comunidade dos fãs (local, sem backend) */
+/* Comunidade dos fãs (online, Firebase gg49-comunidade) */
 .comu-aviso{background:#3a2a00;border:2px dashed var(--amarelo);color:#ffe9a8;border-radius:16px;padding:14px 18px;line-height:1.5;margin-bottom:20px;font-size:15px}
 .comu-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
 @media(max-width:820px){.comu-grid{grid-template-columns:1fr}}
@@ -204,7 +204,7 @@ footer .logo{font-size:24px}
 <section id="comunidade">
 <h2>Comunidade <span class="gelo">dos fãs</span> 💬</h2>
 <p class="sub">Aqui a galerinha pode postar recados e criar enquetes. O Felipe também posta, e o Gus só posta com a autorização do Felipe. Tudo passa pela aprovação do Felipe e do Gus antes de aparecer no mural.</p>
-<div class="comu-aviso"><strong>Versão de teste, ainda sem servidor:</strong> os posts, enquetes e votos ficam salvos só neste navegador (neste celular/computador) e <strong>não aparecem para os outros fãs ainda</strong>. Pra comunidade funcionar de verdade pra todo mundo, o próximo passo é ligar um banco de dados online.</div>
+<div class="comu-aviso"><strong>Comunidade online pra valer! 🎉</strong> Os posts, enquetes e votos ficam salvos no banco do GG49 e <strong>aparecem pra todo mundo</strong> depois da aprovação do Felipe e do Gus. Sem link, sem telefone e sem dados pessoais, tá, galerinha?</div>
 
 <div class="comu-grid">
 <form class="comu-box" id="form-post">
@@ -253,8 +253,10 @@ footer .logo{font-size:24px}
 
 <div class="controle" id="controle">
 <h3>🛡️ Controle do Felipe + Gus</h3>
-<p class="sub">Fila de aprovação: nada de fã, do Felipe ou do Gus entra no mural sem passar por aqui. Aprova, recusa, fixa no topo ou apaga. <strong>Atenção:</strong> nesta versão de teste sem servidor, este controle fica neste navegador e não tem senha de verdade — qualquer pessoa com este aparelho consegue abrir. A senha e o controle pra valer vêm junto com o banco de dados online.</p>
+<p class="sub">Fila de aprovação: nada de fã, do Felipe ou do Gus entra no mural sem passar por aqui. Só o Felipe, logado com o Google dele, consegue aprovar, recusar, fixar ou apagar — a trava é no servidor, não só nesta tela. 🛡️</p>
+<div class="comu-msg" id="admin-status" role="status"></div>
 <button class="mini-btn neutro" type="button" id="btn-fila">Mostrar a fila de aprovação</button>
+<button class="mini-btn recusar" type="button" id="btn-sair" hidden>Sair do login</button>
 <div id="fila" hidden></div>
 </div>
 </section>
@@ -275,134 +277,349 @@ footer .logo{font-size:24px}
 <p>Feito com carinho pra galerinha ❄️ Qual jogo tu quer ver no próximo vídeo?</p>
 </div></footer>
 
-<script>
-(function(){
-"use strict";
-var CHAVE="gg49-comunidade-v1";
-var feed=document.getElementById("comu-feed");
-if(!feed) return;
-function agora(){return Date.now();}
-function uid(){return "id"+agora().toString(36)+Math.random().toString(36).slice(2,8);}
-function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function sementes(){return{itens:[
-{id:"semente-felipe",tipo:"post",quem:"felipe",nome:"Felipe (GG49)",texto:"E aí, galerinha! Bem-vindos à Comunidade dos fãs! Postem recados e enquetes aqui — tudo passa pela minha aprovação e a do Gus antes de aparecer. Qual jogo vocês querem no próximo vídeo?",status:"aprovado",fixo:true,criado:agora()-86400000},
-{id:"semente-gus",tipo:"enquete",quem:"gus",nome:"Gus",pergunta:"Galerinha, qual aventura vocês querem ver primeiro? (enquete do Gus, com autorização do Felipe)",opcoes:[{texto:"Spyro",votos:0},{texto:"Crash",votos:0},{texto:"Lego Star Wars",votos:0}],status:"aprovado",fixo:false,criado:agora()-43200000}
-],votados:{}};}
-function ler(){try{var d=JSON.parse(localStorage.getItem(CHAVE));if(d&&Array.isArray(d.itens))return d;}catch(e){}var s=sementes();salvar(s);return s;}
-function salvar(d){try{localStorage.setItem(CHAVE,JSON.stringify(d));}catch(e){}}
-var dados=ler();
-function selo(quem){if(quem==="felipe")return'<span class="selo selo-felipe">⭐ FELIPE • GG49</span>';if(quem==="gus")return'<span class="selo selo-gus">❄️ GUS</span>';return'<span class="selo selo-fa">💙 FÃ</span>';}
-function emoji(quem){return quem==="felipe"?"🎮":quem==="gus"?"❄️":"💙";}
-function dataTxt(ts){try{return new Date(ts).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});}catch(e){return"";}}
-function cabecalho(it){return'<div class="post-top"><span class="avatar">'+emoji(it.quem)+'</span><span class="post-nome">'+esc(it.nome)+'</span>'+selo(it.quem)+(it.fixo?'<span class="selo selo-felipe">📌 FIXADO</span>':"")+'<span class="post-data">'+dataTxt(it.criado)+'</span></div>';}
-function renderFeed(){
- var aprovados=dados.itens.filter(function(i){return i.status==="aprovado";});
- aprovados.sort(function(a,b){if(!!b.fixo!==!!a.fixo)return b.fixo?1:-1;return b.criado-a.criado;});
- if(!aprovados.length){feed.innerHTML='<p class="vazio">Ainda não tem nada no mural. Envia o primeiro recado pra aprovação, galerinha!</p>';return;}
- feed.innerHTML=aprovados.map(function(it){
-  if(it.tipo==="enquete"){
-   var total=it.opcoes.reduce(function(s,o){return s+o.votos;},0);
-   var jaVotou=dados.votados[it.id]!=null;
-   var ops=it.opcoes.map(function(o,idx){
-    var pct=total?Math.round(o.votos*100/total):0;
-    var rotulo=esc(o.texto)+(jaVotou?" — "+o.votos+" voto"+(o.votos===1?"":"s")+" ("+pct+"%)"+(dados.votados[it.id]===idx?" ✓ teu voto":""):"");
-    return'<button type="button" class="enquete-op" data-votar="'+it.id+'" data-op="'+idx+'"'+(jaVotou?" disabled":"")+'><span class="barra-voto" style="width:'+(jaVotou?pct:0)+'%"></span><span>'+rotulo+'</span></button>';
-   }).join("");
-   return'<article class="post'+(it.fixo?" fixo":"")+'">'+cabecalho(it)+'<p><strong>📊 '+esc(it.pergunta)+'</strong></p>'+ops+'<div class="enquete-total">'+total+' voto'+(total===1?"":"s")+(jaVotou?"":" — toca numa opção pra votar (1 voto por aparelho nesta versão de teste)")+'</div></article>';
+<script type="module">
+// Comunidade GG49 ligada ao Firebase (projeto gg49-comunidade)
+// Este mesmo código vai embutido no index.html do site (arquivo único no GitHub Pages).
+// A config abaixo é pública (pode ir no site); quem protege os dados são as
+// regras do Firestore (firestore.rules): público só lê aprovado, tudo cai na
+// fila de aprovação e só o admin (admins/{uid} do Felipe) aprova/recusa/apaga.
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithPopup, signOut, GoogleAuthProvider, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, getDoc, getDocs,
+         query, where, onSnapshot, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDYjWFDMrTapb17dsO7jozhwizTlsDoDkw",
+  authDomain: "gg49-comunidade.firebaseapp.com",
+  projectId: "gg49-comunidade",
+  storageBucket: "gg49-comunidade.firebasestorage.app",
+  messagingSenderId: "207889506189",
+  appId: "1:207889506189:web:1d920875ede28316c1a7c4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const itens = collection(db, "itens");
+
+let usuario = null;      // usuário atual (anônimo = fã, Google = Felipe)
+let ehAdmin = false;     // true só se existir admins/{uid} no Firestore
+let muralItens = [];     // itens aprovados (mural público)
+let filaItens = [];      // itens pendentes (só admin enxerga)
+let votosPorItem = {};   // itemId -> [{uid, opcao}]
+let ouvintesVotos = {};  // itemId -> função de cancelar o listener
+let ouvindoMural = false;
+let ouvindoFila = false;
+
+const $ = id => document.getElementById(id);
+const feed = $("comu-feed");
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function problema(texto) {
+  if (/https?:\/\/|www\./i.test(texto)) return "Sem links, galerinha — só texto, pra manter a comunidade segura.";
+  if (/(\d[\s.-]?){8,}/.test(texto)) return "Não coloca telefone nem dados pessoais aqui, tá?";
+  return "";
+}
+
+function selo(quem) {
+  if (quem === "felipe") return '<span class="selo selo-felipe">⭐ FELIPE • GG49</span>';
+  if (quem === "gus") return '<span class="selo selo-gus">❄️ GUS</span>';
+  return '<span class="selo selo-fa">💙 FÃ</span>';
+}
+function emoji(quem) { return quem === "felipe" ? "🎮" : quem === "gus" ? "❄️" : "💙"; }
+function dataTxt(ts) {
+  try {
+    const d = ts && ts.toDate ? ts.toDate() : new Date(ts);
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  } catch { return ""; }
+}
+function cabecalho(it) {
+  return '<div class="post-top"><span class="avatar">' + emoji(it.quem) + '</span>' +
+    '<span class="post-nome">' + esc(it.nome) + '</span>' + selo(it.quem) +
+    (it.fixo ? '<span class="selo selo-felipe">📌 FIXADO</span>' : "") +
+    '<span class="post-data">' + dataTxt(it.criadoEm) + '</span></div>';
+}
+function millis(it) { return it.criadoEm && it.criadoEm.toMillis ? it.criadoEm.toMillis() : 0; }
+
+// ---------- Mural público (só aprovados; ordena aqui pra não precisar de índice composto) ----------
+function ouvirMural() {
+  if (ouvindoMural) return;
+  ouvindoMural = true;
+  const q = query(itens, where("status", "==", "aprovado"));
+  onSnapshot(q, snap => {
+    muralItens = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    muralItens.sort((a, b) => (b.fixo === true) - (a.fixo === true) || millis(b) - millis(a));
+    sincronizarOuvintesVotos();
+    renderFeed();
+    if (ehAdmin && !$("fila").hidden) renderFila();
+  }, () => {
+    feed.innerHTML = '<p class="vazio">Não consegui carregar o mural agora, galerinha. Recarrega a página daqui a pouquinho.</p>';
+  });
+}
+
+function sincronizarOuvintesVotos() {
+  const enquetes = new Set(muralItens.filter(i => i.tipo === "enquete").map(i => i.id));
+  for (const id of Object.keys(ouvintesVotos)) {
+    if (!enquetes.has(id)) { ouvintesVotos[id](); delete ouvintesVotos[id]; delete votosPorItem[id]; }
   }
-  return'<article class="post'+(it.fixo?" fixo":"")+'">'+cabecalho(it)+'<p>'+esc(it.texto)+'</p></article>';
- }).join("");
- Array.prototype.forEach.call(feed.querySelectorAll("[data-votar]"),function(btn){
-  btn.addEventListener("click",function(){
-   var it=dados.itens.filter(function(i){return i.id===btn.getAttribute("data-votar");})[0];
-   if(!it||dados.votados[it.id]!=null)return;
-   var idx=parseInt(btn.getAttribute("data-op"),10);
-   it.opcoes[idx].votos++;dados.votados[it.id]=idx;salvar(dados);renderFeed();
-  });
- });
+  for (const id of enquetes) {
+    if (ouvintesVotos[id]) continue;
+    ouvintesVotos[id] = onSnapshot(collection(db, "itens", id, "votos"), snap => {
+      votosPorItem[id] = snap.docs.map(d => ({ uid: d.id, opcao: d.data().opcao }));
+      renderFeed();
+    }, () => { votosPorItem[id] = votosPorItem[id] || []; });
+  }
 }
-function resumoItem(it){
- if(it.tipo==="enquete")return"📊 Enquete: "+it.pergunta+" | Opções: "+it.opcoes.map(function(o){return o.texto;}).join(" / ");
- return it.texto;
+
+function renderFeed() {
+  if (!muralItens.length) {
+    feed.innerHTML = '<p class="vazio">Ainda não tem nada no mural. Envia o primeiro recado pra aprovação, galerinha!</p>';
+    return;
+  }
+  feed.innerHTML = muralItens.map(it => {
+    if (it.tipo === "enquete") {
+      const votos = votosPorItem[it.id] || [];
+      const meuVoto = usuario ? votos.find(v => v.uid === usuario.uid) : null;
+      const jaVotou = !!meuVoto;
+      const conta = it.opcoes.map((_, i) => votos.filter(v => v.opcao === i).length);
+      const total = conta.reduce((a, b) => a + b, 0);
+      const ops = it.opcoes.map((op, i) => {
+        const pct = total ? Math.round(conta[i] * 100 / total) : 0;
+        const rotulo = esc(op) + (jaVotou
+          ? " — " + conta[i] + " voto" + (conta[i] === 1 ? "" : "s") + " (" + pct + "%)" +
+            (meuVoto.opcao === i ? " ✓ teu voto" : "")
+          : "");
+        return '<button type="button" class="enquete-op" data-votar="' + it.id + '" data-op="' + i + '"' +
+          (jaVotou ? " disabled" : "") + '><span class="barra-voto" style="width:' +
+          (jaVotou ? pct : 0) + '%"></span><span>' + rotulo + '</span></button>';
+      }).join("");
+      return '<article class="post' + (it.fixo ? " fixo" : "") + '">' + cabecalho(it) +
+        '<p><strong>📊 ' + esc(it.pergunta) + '</strong></p>' + ops +
+        '<div class="enquete-total">' + total + ' voto' + (total === 1 ? "" : "s") +
+        (jaVotou ? "" : " — toca numa opção pra votar (1 voto por pessoa)") + '</div></article>';
+    }
+    return '<article class="post' + (it.fixo ? " fixo" : "") + '">' + cabecalho(it) +
+      '<p>' + esc(it.texto) + '</p></article>';
+  }).join("");
 }
-function renderFila(){
- var fila=document.getElementById("fila");
- var pendentes=dados.itens.filter(function(i){return i.status==="pendente";});
- var aprovados=dados.itens.filter(function(i){return i.status==="aprovado";});
- var html="<h4 style='margin-top:18px;font-size:19px'>⏳ Esperando aprovação ("+pendentes.length+")</h4>";
- if(!pendentes.length)html+='<p class="vazio">Nada esperando. A fila tá limpa!</p>';
- html+=pendentes.map(function(it){
-  return'<div class="fila-item">'+cabecalho(it)+'<p>'+esc(resumoItem(it))+'</p><div class="fila-acoes"><button type="button" class="mini-btn aprovar" data-acao="aprovar" data-id="'+it.id+'">✅ Aprovar</button><button type="button" class="mini-btn recusar" data-acao="recusar" data-id="'+it.id+'">🚫 Recusar</button></div></div>';
- }).join("");
- html+="<h4 style='margin-top:22px;font-size:19px'>📌 No mural agora ("+aprovados.length+")</h4>";
- if(!aprovados.length)html+='<p class="vazio">Mural vazio.</p>';
- html+=aprovados.map(function(it){
-  return'<div class="fila-item">'+cabecalho(it)+'<p>'+esc(resumoItem(it))+'</p><div class="fila-acoes"><button type="button" class="mini-btn neutro" data-acao="fixar" data-id="'+it.id+'">'+(it.fixo?"Desafixar":"📌 Fixar no topo")+'</button><button type="button" class="mini-btn recusar" data-acao="apagar" data-id="'+it.id+'">🗑️ Apagar do mural</button></div></div>';
- }).join("");
- fila.innerHTML=html;
- Array.prototype.forEach.call(fila.querySelectorAll("[data-acao]"),function(btn){
-  btn.addEventListener("click",function(){
-   var id=btn.getAttribute("data-id"),acao=btn.getAttribute("data-acao");
-   if(acao==="recusar"||acao==="apagar"){dados.itens=dados.itens.filter(function(i){return i.id!==id;});delete dados.votados[id];}
-   else{var it=dados.itens.filter(function(i){return i.id===id;})[0];if(!it)return;
-    if(acao==="aprovar")it.status="aprovado";
-    if(acao==="fixar")it.fixo=!it.fixo;}
-   salvar(dados);renderFeed();renderFila();
-  });
- });
-}
-var btnFila=document.getElementById("btn-fila");
-btnFila.addEventListener("click",function(){
- var fila=document.getElementById("fila");
- var abrir=fila.hidden;fila.hidden=!abrir;
- btnFila.textContent=abrir?"Esconder a fila de aprovação":"Mostrar a fila de aprovação";
- if(abrir)renderFila();
+
+// Votar: 1 por conta (documento votos/{uid}; a regra do servidor garante)
+feed.addEventListener("click", async e => {
+  const b = e.target.closest("[data-votar]");
+  if (!b || b.disabled) return;
+  if (!usuario) { alert("Espera um segundinho e tenta de novo, galerinha!"); return; }
+  try {
+    await setDoc(doc(db, "itens", b.dataset.votar, "votos", usuario.uid),
+      { opcao: Number(b.dataset.op), criadoEm: serverTimestamp() });
+  } catch {
+    alert("Não consegui registrar teu voto. Se tu já votou nessa enquete, é 1 voto por pessoa, tá?");
+  }
 });
-function problema(texto){
- if(/https?:\/\/|www\./i.test(texto))return"Sem links, galerinha — só texto, pra manter a comunidade segura.";
- if(/(\d[\s.-]?){8,}/.test(texto))return"Não coloca telefone nem dados pessoais aqui, tá?";
- return"";
+
+// ---------- Enviar post/enquete -> fila de aprovação ----------
+function ligarAutorizacao(selectId, linhaId) {
+  const sel = $(selectId), linha = $(linhaId);
+  const atualizar = () => { linha.hidden = sel.value !== "gus"; };
+  if (!sel._ligado) { sel.addEventListener("change", atualizar); sel._ligado = 1; }
+  atualizar();
 }
-function ligarAutorizacao(selectId,linhaId){
- var sel=document.getElementById(selectId),linha=document.getElementById(linhaId);
- function atualizar(){linha.hidden=sel.value!=="gus";}
- if(!sel._ligado){sel.addEventListener("change",atualizar);sel._ligado=1;}atualizar();
+ligarAutorizacao("post-quem", "post-autorizacao-linha");
+ligarAutorizacao("enq-quem", "enq-autorizacao-linha");
+
+async function enviar(dados, autorizado, msgEl, form) {
+  const campos = [dados.nome, dados.texto || dados.pergunta].concat(dados.opcoes || []);
+  for (const c of campos) {
+    const p = problema(c || "");
+    if (p) { msgEl.textContent = "⚠️ " + p; return; }
+  }
+  if (dados.quem === "gus" && !autorizado) {
+    msgEl.textContent = "⚠️ O Gus só posta com a autorização do Felipe — marca a caixinha de autorização.";
+    return;
+  }
+  if (!usuario) {
+    msgEl.textContent = "⚠️ Espera um segundinho a comunidade ligar e tenta de novo.";
+    return;
+  }
+  if (dados.quem !== "fa" && !ehAdmin) {
+    msgEl.textContent = "⚠️ Pra postar como Felipe ou Gus, o Felipe precisa entrar com o Google dele no Controle aqui embaixo. Fã posta normal, sem login!";
+    return;
+  }
+  try {
+    await addDoc(itens, {
+      ...dados, status: "pendente", fixo: false,
+      autorUid: usuario.uid, criadoEm: serverTimestamp()
+    });
+    form.reset();
+    ligarAutorizacao("post-quem", "post-autorizacao-linha");
+    ligarAutorizacao("enq-quem", "enq-autorizacao-linha");
+    msgEl.textContent = "✅ Recebido! Foi pra fila de aprovação do Felipe e do Gus. Aparece no mural depois que eles aprovarem.";
+  } catch {
+    msgEl.textContent = "⚠️ Não consegui enviar agora. Tenta de novo daqui a pouquinho, galerinha.";
+  }
 }
-ligarAutorizacao("post-quem","post-autorizacao-linha");
-ligarAutorizacao("enq-quem","enq-autorizacao-linha");
-function enviar(item,msgEl,form){
- var campos=[item.nome,item.texto||item.pergunta].concat(item.opcoes?item.opcoes.map(function(o){return o.texto;}):[]);
- for(var i=0;i<campos.length;i++){var p=problema(campos[i]);if(p){msgEl.textContent="⚠️ "+p;return;}}
- if(item.quem==="gus"&&!item.autorizado){msgEl.textContent="⚠️ O Gus só posta com a autorização do Felipe — marca a caixinha de autorização.";return;}
- delete item.autorizado;
- dados.itens.push(item);salvar(dados);form.reset();
- ligarAutorizacao("post-quem","post-autorizacao-linha");ligarAutorizacao("enq-quem","enq-autorizacao-linha");
- msgEl.textContent="✅ Recebido! Foi pra fila de aprovação do Felipe e do Gus. Aparece no mural depois que eles aprovarem.";
- renderFeed();if(!document.getElementById("fila").hidden)renderFila();
-}
-document.getElementById("form-post").addEventListener("submit",function(e){
- e.preventDefault();
- enviar({id:uid(),tipo:"post",quem:document.getElementById("post-quem").value,
-  nome:document.getElementById("post-nome").value.trim(),
-  texto:document.getElementById("post-texto").value.trim(),
-  autorizado:document.getElementById("post-autorizacao").checked,
-  status:"pendente",fixo:false,criado:agora()},
-  document.getElementById("post-msg"),e.target);
+
+$("form-post").addEventListener("submit", e => {
+  e.preventDefault();
+  enviar({
+    tipo: "post", quem: $("post-quem").value,
+    nome: $("post-nome").value.trim(), texto: $("post-texto").value.trim()
+  }, $("post-autorizacao").checked, $("post-msg"), e.target);
 });
-document.getElementById("form-enquete").addEventListener("submit",function(e){
- e.preventDefault();
- var ops=["enq-op1","enq-op2","enq-op3"].map(function(id){return document.getElementById(id).value.trim();}).filter(Boolean);
- var msg=document.getElementById("enq-msg");
- if(ops.length<2){msg.textContent="⚠️ A enquete precisa de pelo menos 2 opções.";return;}
- enviar({id:uid(),tipo:"enquete",quem:document.getElementById("enq-quem").value,
-  nome:document.getElementById("enq-nome").value.trim(),
-  pergunta:document.getElementById("enq-pergunta").value.trim(),
-  opcoes:ops.map(function(t){return{texto:t,votos:0};}),
-  autorizado:document.getElementById("enq-autorizacao").checked,
-  status:"pendente",fixo:false,criado:agora()},msg,e.target);
+$("form-enquete").addEventListener("submit", e => {
+  e.preventDefault();
+  const opcoes = ["enq-op1", "enq-op2", "enq-op3"]
+    .map(id => $(id).value.trim()).filter(Boolean);
+  if (opcoes.length < 2) {
+    $("enq-msg").textContent = "⚠️ A enquete precisa de pelo menos 2 opções.";
+    return;
+  }
+  enviar({
+    tipo: "enquete", quem: $("enq-quem").value,
+    nome: $("enq-nome").value.trim(), pergunta: $("enq-pergunta").value.trim(), opcoes
+  }, $("enq-autorizacao").checked, $("enq-msg"), e.target);
 });
-renderFeed();
-})();
+
+// ---------- Controle do Felipe + Gus (login Google, só admin modera) ----------
+function atualizarStatusAdmin() {
+  const el = $("admin-status");
+  const sair = $("btn-sair");
+  if (!el) return;
+  if (ehAdmin) {
+    el.textContent = "✅ Logado como Felipe (admin). Tu pode aprovar, recusar, fixar e apagar.";
+    if (sair) sair.hidden = false;
+  } else if (usuario && !usuario.isAnonymous) {
+    el.textContent = "Tu entrou com o Google, mas ainda não é admin da comunidade. " +
+      "Teu UID é: " + usuario.uid + " — cria o documento admins/" + usuario.uid +
+      " no console do Firebase pra liberar o controle.";
+    if (sair) sair.hidden = false;
+  } else {
+    el.textContent = "Felipe: toca no botão abaixo e entra com teu Google pra ver a fila de aprovação.";
+    if (sair) sair.hidden = true;
+  }
+}
+
+function ouvirFila() {
+  if (ouvindoFila) return;
+  ouvindoFila = true;
+  const q = query(itens, where("status", "==", "pendente"));
+  onSnapshot(q, snap => {
+    filaItens = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    filaItens.sort((a, b) => millis(a) - millis(b));
+    if (!$("fila").hidden) renderFila();
+  }, () => { /* sem permissão de admin: fila fica vazia na tela */ });
+}
+
+function resumoItem(it) {
+  return it.tipo === "enquete"
+    ? "📊 Enquete: " + it.pergunta + " | Opções: " + (it.opcoes || []).join(" / ")
+    : it.texto;
+}
+
+function renderFila() {
+  const fila = $("fila");
+  if (!ehAdmin) {
+    fila.innerHTML = '<p class="vazio">A fila só aparece pro Felipe logado como admin. 👑</p>';
+    return;
+  }
+  let html = "<h4 style='margin-top:18px;font-size:19px'>⏳ Esperando aprovação (" + filaItens.length + ")</h4>";
+  if (!filaItens.length) html += '<p class="vazio">Nada esperando. A fila tá limpa!</p>';
+  html += filaItens.map(it =>
+    '<div class="fila-item">' + cabecalho(it) + '<p>' + esc(resumoItem(it)) + '</p>' +
+    '<div class="fila-acoes">' +
+    '<button type="button" class="mini-btn aprovar" data-acao="aprovar" data-id="' + it.id + '">✅ Aprovar</button>' +
+    '<button type="button" class="mini-btn neutro" data-acao="aprovar-fixar" data-id="' + it.id + '">📌 Aprovar e fixar</button>' +
+    '<button type="button" class="mini-btn recusar" data-acao="recusar" data-id="' + it.id + '">🚫 Recusar</button>' +
+    '</div></div>').join("");
+  html += "<h4 style='margin-top:22px;font-size:19px'>📌 No mural agora (" + muralItens.length + ")</h4>";
+  if (!muralItens.length) html += '<p class="vazio">Mural vazio.</p>';
+  html += muralItens.map(it =>
+    '<div class="fila-item">' + cabecalho(it) + '<p>' + esc(resumoItem(it)) + '</p>' +
+    '<div class="fila-acoes">' +
+    '<button type="button" class="mini-btn neutro" data-acao="fixar" data-id="' + it.id + '">' +
+    (it.fixo ? "Desafixar" : "📌 Fixar no topo") + '</button>' +
+    '<button type="button" class="mini-btn recusar" data-acao="apagar" data-id="' + it.id + '">🗑️ Apagar do mural</button>' +
+    '</div></div>').join("");
+  fila.innerHTML = html;
+}
+
+async function apagarItem(id) {
+  const votos = await getDocs(collection(db, "itens", id, "votos"));
+  await Promise.all(votos.docs.map(v => deleteDoc(v.ref)));
+  await deleteDoc(doc(db, "itens", id));
+}
+
+$("fila").addEventListener("click", async e => {
+  const b = e.target.closest("[data-acao]");
+  if (!b || !ehAdmin) return;
+  const id = b.dataset.id, acao = b.dataset.acao;
+  b.disabled = true;
+  try {
+    if (acao === "aprovar") await updateDoc(doc(db, "itens", id), { status: "aprovado" });
+    else if (acao === "aprovar-fixar") await updateDoc(doc(db, "itens", id), { status: "aprovado", fixo: true });
+    else if (acao === "fixar") {
+      const it = muralItens.find(i => i.id === id);
+      await updateDoc(doc(db, "itens", id), { fixo: !(it && it.fixo) });
+    } else if (acao === "recusar" || acao === "apagar") await apagarItem(id);
+  } catch {
+    alert("Não consegui fazer isso agora. Tenta de novo, Felipe.");
+    b.disabled = false;
+  }
+});
+
+$("btn-fila").addEventListener("click", async () => {
+  const fila = $("fila");
+  if (!ehAdmin && (!usuario || usuario.isAnonymous)) {
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (err) {
+      const el = $("admin-status");
+      if (err && err.code === "auth/unauthorized-domain") {
+        el.textContent = "⚠️ Falta autorizar este site no Firebase: Console do Firebase > Authentication > " +
+          "Configurações > Domínios autorizados > Adicionar domínio: felipe-perske.github.io. " +
+          "Depois volta aqui e tenta de novo. (Os fãs já conseguem postar e votar normalmente.)";
+      } else if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+        el.textContent = "⚠️ Não consegui abrir o login do Google agora. Tenta de novo, Felipe.";
+      }
+      return;
+    }
+  }
+  const abrir = fila.hidden;
+  fila.hidden = !abrir;
+  $("btn-fila").textContent = abrir ? "Esconder a fila de aprovação" : "Mostrar a fila de aprovação";
+  if (abrir) renderFila();
+});
+
+const btnSair = $("btn-sair");
+if (btnSair) btnSair.addEventListener("click", async () => {
+  $("fila").hidden = true;
+  $("btn-fila").textContent = "Mostrar a fila de aprovação";
+  await signOut(auth); // volta pro visitante anônimo automaticamente
+});
+
+// ---------- Login: fã entra anônimo (sem cadastro); Felipe entra com Google ----------
+feed.innerHTML = '<p class="vazio">Carregando o mural da galerinha… ❄️</p>';
+onAuthStateChanged(auth, async u => {
+  if (!u) {
+    usuario = null; ehAdmin = false;
+    try { await signInAnonymously(auth); }
+    catch {
+      feed.innerHTML = '<p class="vazio">A comunidade ainda tá ligando, galerinha. Recarrega a página daqui a pouquinho.</p>';
+    }
+    atualizarStatusAdmin();
+    return;
+  }
+  usuario = u;
+  try {
+    ehAdmin = (await getDoc(doc(db, "admins", u.uid))).exists();
+  } catch { ehAdmin = false; }
+  atualizarStatusAdmin();
+  ouvirMural();
+  if (ehAdmin) { ouvirFila(); if (!$("fila").hidden) renderFila(); }
+  else renderFeed();
+});
 </script>
 </body>
 </html>

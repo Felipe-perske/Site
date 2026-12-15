@@ -1,0 +1,85 @@
+rules_version = '2';
+// Comunidade GG49 (projeto gg49-comunidade)
+// Publicar em: Firebase Console > Firestore Database > Regras (colar e Publicar)
+// Esquema usado pelo site (index.html / comunidade-firebase.js):
+//   itens/{id}: tipo ('post'|'enquete'), quem ('fa'|'felipe'|'gus'), nome,
+//               texto (post) OU pergunta+opcoes[2..3] (enquete),
+//               status ('pendente'|'aprovado'), fixo (bool),
+//               autorUid, criadoEm (serverTimestamp)
+//   itens/{id}/votos/{uid}: opcao (int), criadoEm
+//   admins/{uid}: documento criado na mão no console (UID do Felipe)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    // Admin = documento admins/{uid} criado na mão no console (UID do Felipe)
+    function admin() {
+      return logado() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function textoOk(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+    function opcoesOk(ops) {
+      return ops is list && ops.size() >= 2 && ops.size() <= 3
+        && textoOk(ops[0], 50) && textoOk(ops[1], 50)
+        && (ops.size() < 3 || textoOk(ops[2], 50));
+    }
+
+    match /admins/{uid} {
+      // Cada um só confere o próprio documento; escrita só pelo console
+      allow read: if logado() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /itens/{itemId} {
+      // Público só vê o aprovado; admin vê tudo (fila de aprovação)
+      allow read: if resource.data.status == 'aprovado' || admin();
+
+      // Criar: logado (fã anônimo ok), sempre pendente e sem fixo.
+      // Só admin pode postar como Felipe ou Gus (Gus só com autorização do Felipe,
+      // que é quem aprova na fila). Campos fechados: nada além do esquema.
+      allow create: if logado()
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.fixo == false
+        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.tipo in ['post', 'enquete']
+        && textoOk(request.resource.data.nome, 30)
+        && request.resource.data.quem in ['fa', 'felipe', 'gus']
+        && (request.resource.data.quem == 'fa' || admin())
+        && (
+          (request.resource.data.tipo == 'post'
+            && textoOk(request.resource.data.texto, 400)
+            && request.resource.data.keys().hasOnly(
+                 ['tipo', 'quem', 'nome', 'texto', 'status', 'fixo', 'autorUid', 'criadoEm']))
+          ||
+          (request.resource.data.tipo == 'enquete'
+            && textoOk(request.resource.data.pergunta, 120)
+            && opcoesOk(request.resource.data.opcoes)
+            && request.resource.data.keys().hasOnly(
+                 ['tipo', 'quem', 'nome', 'pergunta', 'opcoes', 'status', 'fixo', 'autorUid', 'criadoEm']))
+        );
+
+      // Aprovar/recusar/fixar/apagar: só admin
+      allow update, delete: if admin();
+
+      // Voto: 1 por conta (id do documento = uid), só em enquete aprovada,
+      // opção dentro do número de opções da enquete.
+      match /votos/{uid} {
+        allow read: if logado();
+        allow create: if logado()
+          && request.auth.uid == uid
+          && get(/databases/$(database)/documents/itens/$(itemId)).data.status == 'aprovado'
+          && get(/databases/$(database)/documents/itens/$(itemId)).data.tipo == 'enquete'
+          && request.resource.data.keys().hasOnly(['opcao', 'criadoEm'])
+          && request.resource.data.criadoEm == request.time
+          && request.resource.data.opcao is int
+          && request.resource.data.opcao >= 0
+          && request.resource.data.opcao <
+             get(/databases/$(database)/documents/itens/$(itemId)).data.opcoes.size();
+        allow update, delete: if admin();
+      }
+    }
+  }
+}
